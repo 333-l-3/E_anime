@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>动漫管理后台</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#f5f7fb;font-family:system-ui,Segoe UI,Roboto;height:100vh;overflow:hidden;}
+    .app{display:flex;height:100vh;}
+    .sidebar{width:200px;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;}
+    .logo{padding:24px 20px;border-bottom:1px solid #ecf3f9;}
+    .logo h2{font-size:1.2rem;color:#1e293b;}
+    .nav-item{padding:12px 20px;margin:4px 12px;border-radius:12px;cursor:pointer;color:#475569;font-size:0.85rem;}
+    .nav-item.active{background:#eef2ff;color:#2563eb;font-weight:500;}
+    .main{flex:1;overflow:auto;padding:24px 28px;background:#f8fafc;}
+    .panel{background:#fff;border-radius:24px;padding:24px;border:1px solid #eef2f8;}
+    .panel h2{font-size:1.2rem;margin-bottom:20px;color:#0f172a;}
+    .row{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+    .field{flex:1;min-width:160px;}
+    .field label{display:block;font-size:0.7rem;color:#5b6e8c;margin-bottom:4px;}
+    input,select{width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:14px;font-size:0.8rem;background:#fff;}
+    button{background:#eef2ff;border:none;padding:8px 16px;border-radius:40px;font-size:0.75rem;color:#2563eb;cursor:pointer;margin-right:8px;}
+    button.primary{background:#2563eb;color:#fff;}
+    button.danger{background:#fee2e2;color:#dc2626;}
+    button.danger:hover{background:#fecaca;}
+    table{width:100%;border-collapse:collapse;margin-top:20px;}
+    th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #ecf3f8;font-size:0.75rem;color:#334155;}
+    .empty{text-align:center;padding:32px;color:#94a3b8;}
+    .preview-box{background:#fafcff;border-radius:16px;padding:12px;margin-top:16px;max-height:180px;overflow:auto;border:1px solid #eef2f8;}
+    .preview-line{font-size:0.7rem;padding:4px 0;font-family:monospace;}
+    .msg{position:fixed;bottom:20px;right:20px;padding:10px 18px;border-radius:40px;font-size:0.75rem;z-index:1000;}
+    .msg.success{background:#dcfce7;color:#166534;}
+    .msg.error{background:#fee2e2;color:#991b1b;}
+    .delete-btn{background:#fee2e2;color:#dc2626;border:none;padding:4px 12px;border-radius:30px;font-size:0.7rem;cursor:pointer;}
+    .delete-btn:hover{background:#fecaca;}
+    .progress-bar{margin-top:12px;padding:8px;background:#eef2ff;border-radius:12px;font-size:0.7rem;text-align:center;}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo"><h2>🎬 动漫后台</h2></div>
+    <div class="nav-item active" data-panel="anime">📋 动漫管理</div>
+    <div class="nav-item" data-panel="episode">📺 剧集管理</div>
+    <div class="nav-item" data-panel="batch">⚡ 批量导入</div>
+  </div>
+
+  <div class="main">
+    <!-- 动漫管理 -->
+    <div id="panelAnime" class="panel">
+      <h2>动漫管理</h2>
+      <div class="row">
+        <div class="field"><label>动漫名称</label><input type="text" id="animeTitle" placeholder="名称"></div>
+        <div class="field"><label>封面URL</label><input type="text" id="animeCover" placeholder="封面地址"></div>
+      </div>
+      <button class="primary" id="addAnimeBtn">+ 添加</button>
+      <button id="refreshAnimeBtn">刷新列表</button>
+      <table id="animeTable"><thead><tr><th>序号</th><th>名称</th><th>封面</th><th>操作</th> </thead><tbody id="animeList"><tr class="empty"><td colspan="4">点击刷新列表加载数据</td></tr></tbody></table>
+    </div>
+
+    <!-- 剧集管理 -->
+    <div id="panelEpisode" class="panel" style="display:none">
+      <h2>剧集管理</h2>
+      <div class="row">
+        <div class="field"><label>选择动漫</label><select id="episodeSelect"><option>-- 请选择 --</option></select></div>
+        <div class="field"><label>视频路径</label><input type="text" id="videoPath" placeholder="videos/xxx/1.mp4"></div>
+      </div>
+      <button class="primary" id="addEpisodeBtn">+ 添加剧集</button>
+      <button id="queryEpisodeBtn">查询剧集</button>
+      <table id="episodeTable"><thead><td><th>ID</th><th>视频路径</th><th>操作</th></tr></thead><tbody id="episodeList"><tr class="empty"><td colspan="3">暂无剧集</td></tr></tbody></table>
+    </div>
+
+    <!-- 批量导入 - 文件上传版 -->
+    <div id="panelBatch" class="panel" style="display:none">
+      <h2>⚡ 批量导入剧集</h2>
+      <div class="row">
+        <div class="field"><label>选择动漫</label><select id="batchSelect"><option>-- 请选择 --</option></select></div>
+        <div class="field"><label>起始集数</label><input type="number" id="startNum" value="1"></div>
+        <div class="field"><label>结束集数</label><input type="number" id="endNum" value="12"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>选择视频文件（多选）</label><input type="file" id="videoFiles" multiple accept="video/mp4,video/mkv,video/avi"></div>
+      </div>
+      <button id="previewFilesBtn">📋 预览文件列表</button>
+      <button class="primary" id="uploadBtn">📤 上传并导入</button>
+      <div class="preview-box" id="previewArea">选择文件后点击预览</div>
+      <div id="uploadProgress" class="progress-bar" style="display:none;">准备上传...</div>
+      <table><thead><tr><th>导入结果</th></tr></thead><tbody id="batchResult"><tr class="empty"><td>未执行</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ====================== 动漫管理模块 ======================
+  function showMessage(text, type) {
+    let oldMsg = document.getElementById('globalMsg');
+    if(oldMsg) oldMsg.remove();
+    let msgDiv = document.createElement('div');
+    msgDiv.id = 'globalMsg';
+    msgDiv.className = `msg ${type}`;
+    msgDiv.innerText = text;
+    document.body.appendChild(msgDiv);
+    setTimeout(() => msgDiv.remove(), 3000);
+  }
+
+  async function loadAnimeList() {
+    const tbody = document.getElementById('animeList');
+    tbody.innerHTML = '<tr class="empty"><td colspan="4">加载中...</td></tr>';
+    try {
+      const response = await fetch('/api/anime/list');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const list = await response.json();
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr class="empty"><td colspan="4">暂无数据，请添加</td></tr>';
+        return;
+      }
+      let html = '';
+      let index = 1;
+      for (let anime of list) {
+        html += `<tr>
+          <td>${index++}</td>
+          <td>${escapeHtml(anime.title)}</td>
+          <td>${anime.coverUrl ? escapeHtml(anime.coverUrl) : '-'}</td>
+          <td><button class="delete-btn" data-id="${anime.id}" data-title="${escapeHtml(anime.title)}">删除</button></td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
+      document.querySelectorAll('#animeList .delete-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const title = btn.getAttribute('data-title');
+          if (confirm(`确定删除动漫《${title}》吗？\n删除后会同时删除该动漫下的所有剧集！`)) {
+            await deleteAnime(id);
+          }
+        });
+      });
+    } catch (err) {
+      tbody.innerHTML = '<tr class="empty"><td colspan="4">加载失败</td></tr>';
+      showMessage('读取数据库失败: ' + err.message, 'error');
+    }
+  }
+
+  async function deleteAnime(id) {
+    try {
+      const res = await fetch(`/api/anime/delete/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        showMessage('删除成功', 'success');
+        loadAnimeList();
+        loadSelects();
+        const episodeList = document.getElementById('episodeList');
+        if (episodeList) episodeList.innerHTML = '<tr class="empty"><td colspan="3">请选择动漫后查询</td></tr>';
+      } else {
+        showMessage(data.message || '删除失败', 'error');
+      }
+    } catch (err) {
+      showMessage('删除请求失败: ' + err.message, 'error');
+    }
+  }
+
+  async function addAnime() {
+    const title = document.getElementById('animeTitle').value.trim();
+    const coverUrl = document.getElementById('animeCover').value.trim();
+    if (!title) { showMessage('请输入动漫名称', 'error'); return; }
+    try {
+      const res = await fetch('/api/anime/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, coverUrl: coverUrl || null })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMessage('添加成功', 'success');
+        document.getElementById('animeTitle').value = '';
+        document.getElementById('animeCover').value = '';
+        loadAnimeList();
+        loadSelects();
+      } else {
+        showMessage(data.message || '添加失败', 'error');
+      }
+    } catch (err) { showMessage('请求失败: ' + err.message, 'error'); }
+  }
+
+  async function loadSelects() {
+    try {
+      const res = await fetch('/api/anime/list');
+      if (!res.ok) return;
+      const list = await res.json();
+      const episodeSelect = document.getElementById('episodeSelect');
+      const batchSelect = document.getElementById('batchSelect');
+      if (episodeSelect) {
+        episodeSelect.innerHTML = '<option value="">-- 请选择 --</option>' + list.map(a => `<option value="${a.id}">${escapeHtml(a.title)}</option>`).join('');
+      }
+      if (batchSelect) {
+        batchSelect.innerHTML = '<option value="">-- 请选择 --</option>' + list.map(a => `<option value="${a.id}">${escapeHtml(a.title)}</option>`).join('');
+      }
+    } catch(e) { console.warn(e); }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
+  }
+
+  // ====================== 剧集管理模块 ======================
+  async function queryEpisodes() {
+    const animeId = document.getElementById('episodeSelect').value;
+    if (!animeId) {
+      document.getElementById('episodeList').innerHTML = '<tr class="empty"><td colspan="3">请先选择动漫</td></tr>';
+      return;
+    }
+    try {
+      const res = await fetch(`/api/episode/list?animeId=${animeId}`);
+      if (!res.ok) throw new Error();
+      const list = await res.json();
+      const tbody = document.getElementById('episodeList');
+      if (!list.length) {
+        tbody.innerHTML = '<tr class="empty"><td colspan="3">暂无剧集</td></tr>';
+        return;
+      }
+      let html = '';
+      for (let ep of list) {
+        html += `<tr>
+          <td>${ep.id}</td>
+          <td>${escapeHtml(ep.videoPath)}</td>
+          <td><button class="delete-btn" data-id="${ep.id}" data-video="${escapeHtml(ep.videoPath)}">删除</button></td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
+      document.querySelectorAll('#episodeList .delete-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-id');
+          const videoPath = btn.getAttribute('data-video');
+          if (confirm(`确定删除剧集「${videoPath}」吗？`)) {
+            await deleteEpisode(id);
+          }
+        });
+      });
+    } catch(e) {
+      document.getElementById('episodeList').innerHTML = '<tr class="empty"><td colspan="3">加载失败</td></tr>';
+    }
+  }
+
+  async function deleteEpisode(id) {
+    try {
+      const res = await fetch(`/api/episode/delete/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        showMessage('剧集删除成功', 'success');
+        queryEpisodes();
+      } else {
+        showMessage(data.message || '删除失败', 'error');
+      }
+    } catch (err) { showMessage('删除请求失败: ' + err.message, 'error'); }
+  }
+
+  async function addEpisode() {
+    const animeId = document.getElementById('episodeSelect').value;
+    const videoPath = document.getElementById('videoPath').value.trim();
+    if (!animeId || !videoPath) { showMessage('请选择动漫并填写路径', 'error'); return; }
+    try {
+      const res = await fetch('/api/episode/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ animeId: parseInt(animeId), videoPath })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMessage('添加成功', 'success');
+        document.getElementById('videoPath').value = '';
+        queryEpisodes();
+      } else { showMessage(data.message || '添加失败', 'error'); }
+    } catch(e) { showMessage('请求失败', 'error'); }
+  }
+
+  // ====================== 文件上传批量导入模块 ======================
+  // 预览文件
+  document.getElementById('previewFilesBtn')?.addEventListener('click', () => {
+    const fileInput = document.getElementById('videoFiles');
+    const files = fileInput.files;
+    const startNum = parseInt(document.getElementById('startNum').value);
+    if (!files.length) {
+      document.getElementById('previewArea').innerHTML = '<div>请先选择视频文件</div>';
+      return;
+    }
+    let html = '<div style="font-weight:500;">选中的文件（按顺序对应集数）：</div>';
+    for (let i = 0; i < files.length; i++) {
+      const expectedNum = startNum + i;
+      html += `<div class="preview-line">📹 第 ${expectedNum} 集: ${files[i].name}</div>`;
+    }
+    document.getElementById('previewArea').innerHTML = html;
+  });
+
+  // 上传并导入
+  document.getElementById('uploadBtn')?.addEventListener('click', async () => {
+    const animeId = document.getElementById('batchSelect').value;
+    const startNum = parseInt(document.getElementById('startNum').value);
+    const fileInput = document.getElementById('videoFiles');
+    const files = fileInput.files;
+    const progressDiv = document.getElementById('uploadProgress');
+
+    if (!animeId) { showMessage('请选择动漫', 'error'); return; }
+    if (files.length === 0) { showMessage('请选择视频文件', 'error'); return; }
+
+    let successCount = 0;
+    let failCount = 0;
+    let results = [];
+
+    progressDiv.style.display = 'block';
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const episodeNum = startNum + i;
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('animeId', animeId);
+      formData.append('episodeNum', episodeNum.toString());
+
+      progressDiv.innerHTML = `📤 上传中: ${i+1}/${files.length} (第${episodeNum}集: ${file.name})`;
+
+      try {
+        const res = await fetch('/api/episode/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success) {
+          successCount++;
+          results.push(`✅ 第${episodeNum}集: ${file.name} 上传成功`);
+        } else {
+          failCount++;
+          results.push(`❌ 第${episodeNum}集: ${data.message || '上传失败'}`);
+        }
+      } catch (err) {
+        failCount++;
+        results.push(`❌ 第${episodeNum}集: 请求失败 - ${err.message}`);
+      }
+    }
+
+    progressDiv.style.display = 'none';
+
+    const resultHtml = results.map(r => `<div class="preview-line">${r}</div>`).join('');
+    document.getElementById('batchResult').innerHTML = `<tr><td>成功: ${successCount} 集<br>失败: ${failCount} 集<br>${resultHtml}</td></tr>`;
+    showMessage(`上传完成：成功 ${successCount} 集，失败 ${failCount} 集`, successCount > 0 ? 'success' : 'error');
+
+    // 刷新剧集列表
+    const currentAnimeId = document.getElementById('episodeSelect').value;
+    if (currentAnimeId == animeId) queryEpisodes();
+
+    // 清空文件选择
+    fileInput.value = '';
+    document.getElementById('previewArea').innerHTML = '选择文件后点击预览';
+  });
+
+  // ====================== 面板切换 ======================
+  const panels = { anime:document.getElementById('panelAnime'), episode:document.getElementById('panelEpisode'), batch:document.getElementById('panelBatch') };
+  document.querySelectorAll('.nav-item').forEach(nav => {
+    nav.addEventListener('click', () => {
+      Object.values(panels).forEach(p => p.style.display = 'none');
+      const key = nav.getAttribute('data-panel');
+      if(panels[key]) panels[key].style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      nav.classList.add('active');
+      if (key === 'episode') loadSelects();
+      if (key === 'batch') loadSelects();
+    });
+  });
+
+  document.getElementById('addAnimeBtn')?.addEventListener('click', addAnime);
+  document.getElementById('refreshAnimeBtn')?.addEventListener('click', loadAnimeList);
+  document.getElementById('addEpisodeBtn')?.addEventListener('click', addEpisode);
+  document.getElementById('queryEpisodeBtn')?.addEventListener('click', queryEpisodes);
+
+  loadAnimeList();
+  loadSelects();
+</script>
+</body>
+</html>

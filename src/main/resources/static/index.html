@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>白屿漫番 · 轻简追番</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #ffffff;
+            color: #1f2a44;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 2rem 3rem;
+        }
+
+        /* 极简头部 */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e9edf2;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(120deg, #2563eb, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .auth-btn {
+            background: transparent;
+            border: 1px solid #cfdee9;
+            padding: 0.45rem 1.3rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2c3e66;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .auth-btn:hover {
+            background: #f0f4fa;
+            border-color: #9bb6d0;
+            transform: translateY(-1px);
+        }
+
+        /* hero 区域 干净留白 */
+        .hero {
+            text-align: center;
+            margin: 2rem 0 2.8rem 0;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 650;
+            color: #0a1c3a;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.6rem;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: #5b6e8c;
+            max-width: 540px;
+            margin: 0 auto 1.6rem;
+        }
+
+        .btn-outline-light {
+            display: inline-block;
+            background: white;
+            border: 1px solid #cbdde9;
+            color: #2563eb;
+            padding: 0.6rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .btn-outline-light:hover {
+            background: #f8fafd;
+            border-color: #93b3cf;
+            transform: translateY(-1px);
+        }
+
+        /* 动漫列表区域 — 纯白卡片 + 极简风格 */
+        .anime-section {
+            margin-top: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 570;
+            color: #1e2a4a;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title span {
+            background: #eef3fc;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: #3b6cb0;
+        }
+
+        .list {
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.8rem;
+            scrollbar-width: thin;
+        }
+
+        .list::-webkit-scrollbar {
+            height: 5px;
+        }
+        .list::-webkit-scrollbar-track {
+            background: #eef2f8;
+            border-radius: 12px;
+        }
+        .list::-webkit-scrollbar-thumb {
+            background: #b9c8e5;
+            border-radius: 12px;
+        }
+
+        .anime-card {
+            flex-shrink: 0;
+            width: 152px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 0.7rem 0.7rem 0.9rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid #eef2f8;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .anime-card:hover {
+            border-color: #cbdde9;
+            box-shadow: 0 10px 18px -12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            background: #fefefe;
+        }
+
+        .card-cover {
+            width: 100%;
+            aspect-ratio: 2 / 2.6;
+            background: #f2f6fc;
+            border-radius: 16px;
+            object-fit: cover;
+            display: block;
+            margin-bottom: 0.7rem;
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            font-weight: 520;
+            text-align: center;
+            color: #23355c;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: #8895b3;
+            padding: 2rem;
+            width: 100%;
+            background: #fafcff;
+            border-radius: 36px;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            margin-top: 4rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #8a99b9;
+            border-top: 1px solid #ecf1f7;
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1.2rem;
+            }
+            .hero h1 {
+                font-size: 1.9rem;
+            }
+            .anime-card {
+                width: 130px;
+            }
+        }
+
+        /* loading 占位柔和 */
+        .loading-dots {
+            color: #6b7f9e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 顶部栏 极简 -->
+    <div class="navbar">
+        <div class="logo">🌿 漫屿 · 白</div>
+        <button id="authButton" class="auth-btn">···</button>
+    </div>
+
+    <!-- 主视觉 清爽无冗余 -->
+    <div class="hero">
+        <h1>干净 · 追番</h1>
+        <p>收藏、播放、沉浸。简约主义动漫收藏馆</p>
+        <a href="test.html" class="btn-outline-light" id="goToPlayerBtn">🎬 前往播放器 →</a>
+    </div>
+
+    <!-- 推荐番剧列表 (从后端动漫接口获取) -->
+    <div class="anime-section">
+        <div class="section-title">
+            推荐番组 <span>最近更新</span>
+        </div>
+        <div class="list" id="animeListContainer">
+            <div class="empty-tip">✨ 加载动漫目录...</div>
+        </div>
+    </div>
+    <footer>
+        简约 · 沉浸 · 属于你的动漫时间
+    </footer>
+</div>
+
+<script>
+    // 极简白风格 —— 对接后端登录状态 + 动漫列表
+    (function() {
+        // DOM 元素
+        const authBtn = document.getElementById('authButton');
+        const animeContainer = document.getElementById('animeListContainer');
+
+        // -------------------- 1. 登录/登出 UI 优雅处理 --------------------
+        function updateAuthUI(isLoggedIn) {
+            if (!authBtn) return;
+            if (isLoggedIn) {
+                authBtn.textContent = '🚪 登出';
+                authBtn.onclick = () => performLogout();
+            } else {
+                authBtn.textContent = '🔐 登录';
+                authBtn.onclick = () => {
+                    window.location.href = './login.html';
+                };
+            }
+        }
+
+        // 执行登出 (调用后端logout，清除cookie)
+        async function performLogout() {
+            try {
+                const resp = await fetch('/logout', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+                // 无论后端返回什么，都跳转登录页并清除前端状态
+                if (resp.ok || resp.status === 302 || resp.status === 200) {
+                    window.location.href = '/login';
+                } else {
+                    // 兜底依然跳转
+                    window.location.href = '/login';
+                }
+            } catch (err) {
+                console.warn('登出请求异常，跳转登录页');
+                window.location.href = '/login';
+            }
+        }
+
+        // 检测登录状态 —— 通过后端 /api/auth/status 或 降级无登录不影响使用
+        async function fetchLoginStatus() {
+            try {
+                // 尝试调用后端提供的登录状态接口 (如果后端没有实现则直接返回false，前端展示未登录)
+                const res = await fetch('/api/auth/status', {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) {
+                    if (res.status === 404) {
+                        // 接口不存在，默认访客模式（不登录也能浏览）
+                        updateAuthUI(false);
+                        return false;
+                    }
+                    updateAuthUI(false);
+                    return false;
+                }
+                const data = await res.json();
+                const logged = !!(data?.isLoggedIn || data?.loggedIn || data?.authenticated);
+                updateAuthUI(logged);
+                return logged;
+            } catch (err) {
+                // 网络错误或后端未实现，降级未登录，用户仍可正常看番
+                console.debug("登录状态检查未启用，使用访客模式");
+                updateAuthUI(false);
+                return false;
+            }
+        }
+
+        // -------------------- 2. 加载动漫列表 (真实数据) --------------------
+        async function loadAnimeCatalog() {
+            if (!animeContainer) return;
+            try {
+                const response = await fetch('/api/anime/list', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                let animeList = await response.json();
+                if (!animeList || animeList.length === 0) {
+                    animeContainer.innerHTML = `<div class="empty-tip">📭 暂无动漫，后台添加后显示～</div>`;
+                    return;
+                }
+
+                // 只展示前6~8个，保持布局清爽，截取前8个
+                const displayList = animeList.slice(0, 8);
+                animeContainer.innerHTML = displayList.map(anime => {
+                    // 封面处理：如果 coverUrl 为空或无效则用简约占位渐变
+                    let coverImg = '';
+                    const safeCover = anime.coverUrl && anime.coverUrl.trim() !== '' ? anime.coverUrl : null;
+                    if (safeCover) {
+                        coverImg = `<img class="card-cover" src="${escapeAttr(safeCover)}" alt="${escapeHtml(anime.title)}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20320%22%20fill%3D%22%23eef2f8%22%3E%3Crect%20width%3D%22240%22%20height%3D%22320%22%20fill%3D%22%23eef2fc%22%2F%3E%3Ctext%20x%3D%22120%22%20y%3D%22160%22%20font-size%3D%2214%22%20fill%3D%22%23809cbc%22%20text-anchor%3D%22middle%22%3E%F0%9F%8E%AC%3C%2Ftext%3E%3C%2Fsvg%3E';">`;
+                    } else {
+                        // 纯色优雅占位
+                        coverImg = `<div class="card-cover" style="background: #eef3fc; display: flex; align-items: center; justify-content: center; color: #8aa7cc; font-size: 2rem;">🎞️</div>`;
+                    }
+                    return `
+                        <div class="anime-card" data-id="${anime.id}" data-title="${escapeHtml(anime.title)}">
+                            ${safeCover ? `<img class="card-cover" src="${escapeAttr(safeCover)}" alt="${escapeHtml(anime.title)}" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\'card-cover\' style=\'background:#eef3fc;display:flex;align-items:center;justify-content:center;color:#8aa7cc;font-size:1.8rem;\'>📺</div>';">`
+                        : `<div class="card-cover" style="background: #eef3fc; display: flex; align-items: center; justify-content: center; color: #8aa7cc; font-size: 1.8rem;">✨</div>`}
+                            <div class="card-title">${escapeHtml(anime.title)}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                // 绑定点击卡片 -> 跳转到 test.html 并且带上 animeId 参数 (让播放页加载对应番剧)
+                document.querySelectorAll('.anime-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const animeId = card.getAttribute('data-id');
+                        if (animeId) {
+                            // 沿用现有播放页面 test.html，并支持 url 参数选择动漫
+                            window.location.href = `/test.html?animeId=${animeId}`;
+                        } else {
+                            // 没有 id 则只跳转播放页
+                            window.location.href = `/test.html`;
+                        }
+                    });
+                });
+            } catch (err) {
+                console.error('获取动漫数据失败:', err);
+                animeContainer.innerHTML = `<div class="empty-tip">⚠️ 加载失败，请稍后刷新</div>`;
+            }
+        }
+
+        // 工具：防XSS
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        function escapeAttr(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // 额外：让“前往播放器”按钮直接跳转test.html，保留原有的播放体验
+        const playerBtn = document.getElementById('goToPlayerBtn');
+        if (playerBtn) {
+            playerBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = 'test.html';
+            });
+        }
+
+        // 初始化所有功能 —— 并行不阻塞界面
+        async function init() {
+            // 1. 检测登录状态 (不影响动漫展示)
+            await fetchLoginStatus();
+            // 2. 加载动漫列表 (真实数据，展现动漫封面)
+            await loadAnimeCatalog();
+        }
+        init();
+
+        // 每隔一段时间刷新登录状态? 不做轮询增加开销，只在页面焦点时简单更新UI体验
+        window.addEventListener('focus', () => {
+            fetchLoginStatus();
+        });
+    })();
+</script>
+</body>
+</html>

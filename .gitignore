@@ -1,0 +1,191 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/dataSources/
+.idea/dataSources.local.xml
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+
+### Maven ###
+.mvn/wrapper/maven-wrapper.jar
+.repository/
+.m2/
+
+### Gradle ###
+.gradle/
+
+### Node ###
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+### Environment specific ###
+.env
+config.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+local.properties
+env.properties
+config.properties
+
+### Database ###
+*.db
+*.db-journal
+*.h2.db
+*.mv.db
+*.trace.db
+local_db.properties
+
+### OS generated files ###
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Icon?
+desktop.ini
+.DS_Store
+Thumbs.db
+
+### Temporary files ###
+*.tmp
+*.bak
+*.old
+*.temp
+temp/
+tmp/
+temp_uploads/
+upload_temp/
+temp_videos/
+
+### IDE and editor specific ###
+*.orig
+*.rej
+*~
+.#*
+,*.cvsignore
+_.DS_Store
+*.swp
+*.swo
+
+### Logs ###
+*.log
+logs/
+
+### Project specific - Media files ###
+# 视频文件
+*.mp4
+*.avi
+*.mov
+*.wmv
+*.flv
+*.webm
+*.mkv
+*.m3u8
+*.ts
+
+# 图片文件（如果是上传的封面等）
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.svg
+*.webp
+
+# 音频文件
+*.mp3
+*.wav
+*.aac
+*.flac
+
+### Project specific - Upload directories ###
+# 上传的动漫资源目录
+anime/
+videos/
+covers/
+uploads/
+images/
+media/
+
+### Project specific - Runtime data ###
+# 应用运行产生的数据
+runtime/
+data/
+.cache/
+.caches/
+*.cache
+*.cached
+
+### Project specific - Configuration ###
+# 本地配置文件（可能包含敏感信息）
+application-local.properties
+application-dev.properties
+application-prod.properties
+config/
+secrets/
+
+### Project specific - Cache ###
+# 项目运行时产生的缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+### Project specific - Backup files ###
+# 备份文件
+*.backup
+*.orig
+
+### Project specific - System files ###
+# Windows 快捷方式
+*.lnk
+
+### Project specific - Dependencies and builds ###
+# 本地安装的依赖（如果不是用Maven管理的话）
+lib/
+libs/
+jars/
+*.jar
+*.war
+*.ear
+
+### Project specific - Test files ###
+# 测试过程中产生的文件
+test-output/
+surefire-reports/
+failsafe-reports/

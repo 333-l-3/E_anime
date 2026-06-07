@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 · 追番日记</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:#f5f7fb;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh}
+        .card{width:360px;background:#fff;border-radius:28px;padding:32px 28px;box-shadow:0 8px 24px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.03);border:1px solid #eef2f8}
+        h2{text-align:center;font-size:1.6rem;font-weight:600;color:#0f172a;margin-bottom:28px}
+        .field{margin-bottom:20px}
+        input{width:100%;padding:12px 16px;border:1px solid #e2e8f0;border-radius:20px;font-size:0.9rem;background:#fff;transition:0.2s;outline:none}
+        input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,0.1)}
+        button{width:100%;padding:12px;border:none;border-radius:40px;font-size:0.9rem;font-weight:500;cursor:pointer;transition:0.2s;margin-top:8px}
+        .btn-primary{background:#3b82f6;color:#fff}
+        .btn-primary:hover{background:#2563eb;transform:translateY(-1px)}
+        .btn-danger{background:#f1f5f9;color:#dc2626;border:1px solid #fee2e2}
+        .btn-danger:hover{background:#fee2e2}
+        .hidden{display:none}
+        .tip{text-align:center;margin-top:20px;font-size:0.7rem;color:#94a3b8}
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2 id="title">登录</h2>
+    <form id="loginForm">
+        <div class="field" id="userField"><input type="text" name="user" id="userInput" placeholder="账号" autocomplete="off"></div>
+        <div class="field" id="pwdField"><input type="password" name="pwd" id="pwdInput" placeholder="密码"></div>
+        <button type="submit" class="btn-primary" id="loginBtn">登录</button>
+        <button type="button" class="btn-danger hidden" id="logoutBtn" onclick="logout()">登出</button>
+    </form>
+    <div class="tip">内网 · 动漫空间</div>
+</div>
+<script>
+    (async function(){
+        const loginBtn=document.getElementById('loginBtn'),logoutBtn=document.getElementById('logoutBtn');
+        const userField=document.getElementById('userField'),pwdField=document.getElementById('pwdField');
+        const userInp=document.getElementById('userInput'),pwdInp=document.getElementById('pwdInput');
+        const titleEl=document.getElementById('title');
+        const form=document.getElementById('loginForm');
+        async function check(){
+            try{
+                const res=await fetch('/api/auth/status',{credentials:'same-origin'});
+                if(res.ok){
+                    const data=await res.json();
+                    if(data.isLoggedIn){
+                        loginBtn.classList.add('hidden');logoutBtn.classList.remove('hidden');
+                        userField.classList.add('hidden');pwdField.classList.add('hidden');
+                        titleEl.innerText='已登录';return;
+                    }
+                }
+            }catch(e){}
+            loginBtn.classList.remove('hidden');logoutBtn.classList.add('hidden');
+            userField.classList.remove('hidden');pwdField.classList.remove('hidden');
+            titleEl.innerText='登录';
+        }
+        form.addEventListener('submit',async(e)=>{
+            e.preventDefault();
+            const fd=new FormData(form);
+            const res=await fetch('/login',{method:'POST',body:fd});
+            if(res.redirected&&res.url.includes('index.html')) window.location.href='/index.html';
+            else alert('登录失败');
+        });
+        window.logout=async()=>{
+            const res=await fetch('/logout',{method:'GET'});
+            if(res.redirected) window.location.href='/login';
+            else alert('登出失败');
+        };
+        await check();
+    })();
+</script>
+</body>
+</html>
